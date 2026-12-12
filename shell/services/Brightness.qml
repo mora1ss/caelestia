@@ -215,7 +215,7 @@ Singleton {
             else if (isDdc)
                 Quickshell.execDetached(["ddcutil", "-b", busNum, "setvcp", "10", rounded]);
             else
-                Quickshell.execDetached(["brightnessctl", "s", `${rounded}%`]);
+                Quickshell.execDetached(["brightnessctl", "-c", "backlight", "s", `${rounded}%`]);
 
             if (isDdc)
                 timer.restart();
@@ -227,7 +227,7 @@ Singleton {
             else if (isDdc)
                 initProc.command = ["ddcutil", "-b", busNum, "getvcp", "10", "--brief"];
             else
-                initProc.command = ["sh", "-c", "echo a b c $(brightnessctl g) $(brightnessctl m)"];
+                initProc.command = ["sh", "-c", "echo a b c $(brightnessctl -c backlight g) $(brightnessctl -c backlight m)"];
 
             initProc.running = true;
         }
