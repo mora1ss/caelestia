@@ -47,6 +47,18 @@ EXTRA_COMPONENTS=()
 COMP_ORDER=()
 declare -A COMP_DEFAULT=()
 
+# pacman --noconfirm answers "no" to conflict questions and aborts the whole
+# transaction, which stops unattended installs (e.g. pipewire-jack replacing
+# jack2). The undocumented --ask=4 option inverts the default answer of the
+# ALPM_QUESTION_CONFLICT_PKG question (1 << 2), so pacman removes the
+# conflicting package instead. Keep a map of the conflicts we expect so they
+# are logged explicitly before the transaction.
+declare -A CONFLICT_ALTS=(
+    [pipewire-jack]="jack2 jack pipewire-jack-client"
+    [pipewire-pulse]="pulseaudio"
+    [wireplumber]="pipewire-media-session"
+)
+
 # Temp files are cleaned up on exit
 PY_HELPER=""
 TMP_DIR=""
@@ -767,6 +779,18 @@ bootstrap_base() {
     fi
 }
 
+report_conflict_replacements() {
+    local pkg alt
+    for pkg in "${REPO_PACKAGES[@]}"; do
+        for alt in ${CONFLICT_ALTS[$pkg]:-}; do
+            if pacman -Q "$alt" >/dev/null 2>&1; then
+                warn "$alt será substituído por $pkg (conflito de pacotes)"
+                break
+            fi
+        done
+    done
+}
+
 collect_packages() {
     local csv
     csv=$(components_csv)
@@ -802,6 +826,8 @@ collect_packages() {
         fi
     done
 
+    report_conflict_replacements
+
     LOCAL_PACKAGES=()
     mapfile -t LOCAL_PACKAGES < <(pyhelper locals --root "$REPO_ROOT" --enable "$csv")
 }
@@ -816,17 +842,17 @@ install_packages() {
     printf 'PKGBUILDs locais (%d): %s\n' "${#LOCAL_PACKAGES[@]}" "${LOCAL_PACKAGES[*]:-nenhum}"
 
     if ((DRY_RUN)); then
-        print_cmd sudo pacman -S --needed --noconfirm "${REPO_PACKAGES[@]}"
-        print_cmd paru -S --needed --noconfirm --sudoloop --skipreview --pgpfetch "${AUR_PACKAGES[@]}"
+        print_cmd sudo pacman -S --needed --noconfirm --ask=4 "${REPO_PACKAGES[@]}"
+        print_cmd paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch "${AUR_PACKAGES[@]}"
         return 0
     fi
 
     if ((${#REPO_PACKAGES[@]})); then
-        sudo pacman -S --needed --noconfirm "${REPO_PACKAGES[@]}"
+        sudo pacman -S --needed --noconfirm --ask=4 "${REPO_PACKAGES[@]}"
     fi
 
     if ((${#AUR_PACKAGES[@]})); then
-        paru -S --needed --noconfirm --sudoloop --skipreview --pgpfetch \
+        paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch \
             --answerclean None --answerdiff None --answeredit None --removemake \
             "${AUR_PACKAGES[@]}"
     fi

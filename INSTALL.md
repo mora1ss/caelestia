@@ -61,6 +61,11 @@ Componentes opcionais disponíveis: `spotify`, `vscodium`, `vscode`, `zed`, `nvi
 - extras do AUR: `papirus-folders`, `python-materialyoucolor`, `qt6-m3shapes-git`, `darkly-bin`, `qtengine`, `sweet-cursors-git`, etc.;
 - o PKGBUILD local `packages/caelestia-firefox-theme`.
 
+Se o sistema já tiver outro servidor JACK (por exemplo `jack2`), o instalador
+substitui-o por `pipewire-jack` durante a instalação dos pacotes. O mesmo se
+aplica a `pulseaudio` → `pipewire-pulse` e `pipewire-media-session` →
+`wireplumber`.
+
 ### Configuração
 
 - copia os dotfiles para `~/.config`, fazendo backup do que já existir em `~/.caelestia-backups/`;
@@ -122,6 +127,23 @@ Usa:
 - `~/.config/caelestia/cli.json` para o CLI.
 
 ## Solução de problemas
+
+### O install parou num conflito de pacotes
+
+O `pacman` com `--noconfirm` responde "não" aos conflitos e aborta a transação.
+O instalador usa `--ask=4` para inverter essa resposta e deixar o pacman remover
+o pacote em conflito. Se vires algo como:
+
+```text
+pipewire-jack e jack2 estão em conflito. Remover jack2?
+```
+
+é seguro aceitar: o Caelestia usa PipeWire também para JACK. Depois de aceitar,
+volta a correr:
+
+```sh
+./install.sh
+```
 
 ### O build do shell falhou
 
