@@ -843,7 +843,7 @@ install_packages() {
 
     if ((DRY_RUN)); then
         print_cmd sudo pacman -S --needed --noconfirm --ask=4 "${REPO_PACKAGES[@]}"
-        print_cmd paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch "${AUR_PACKAGES[@]}"
+        print_cmd paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch --removemake "${AUR_PACKAGES[@]}"
         return 0
     fi
 
@@ -853,8 +853,7 @@ install_packages() {
 
     if ((${#AUR_PACKAGES[@]})); then
         paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch \
-            --answerclean None --answerdiff None --answeredit None --removemake \
-            "${AUR_PACKAGES[@]}"
+            --removemake "${AUR_PACKAGES[@]}"
     fi
 
     local dir
