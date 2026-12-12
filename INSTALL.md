@@ -66,6 +66,12 @@ substitui-o por `pipewire-jack` durante a instalação dos pacotes. O mesmo se
 aplica a `pulseaudio` → `pipewire-pulse` e `pipewire-media-session` →
 `wireplumber`.
 
+O Caelestia exige a versão **git** do Quickshell. O repositório do CachyOS tem
+`noctalia-qs`, que fornece `quickshell-git` mas é um fork diferente; por isso o
+instalador classifica os pacotes pelo nome exato e instala `quickshell-git`
+diretamente do AUR (`paru --aur`). Se `noctalia-qs` ou `quickshell` estiverem
+instalados, são substituídos.
+
 ### Configuração
 
 - copia os dotfiles para `~/.config`, fazendo backup do que já existir em `~/.caelestia-backups/`;
@@ -182,6 +188,20 @@ Se ainda assim falhar, confirma que o teu utilizador tem acesso a `/dev/uinput`
 (o pacote `ydotool` instala uma regra udev; pode ser necessário reiniciar).
 
 ### O shell não inicia
+
+Confirma primeiro que estás a usar o Quickshell git, e não `noctalia-qs` ou o
+`quickshell` dos repositórios:
+
+```sh
+pacman -Q quickshell-git noctalia-qs quickshell
+```
+
+Se aparecer `noctalia-qs` ou `quickshell`, remove-o e deixa o instalador
+resolver:
+
+```sh
+./install.sh
+```
 
 Dentro do Hyprland, vê o log:
 

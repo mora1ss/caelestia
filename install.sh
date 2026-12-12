@@ -41,6 +41,9 @@ USE_AUR_SHELL=0
 COMPONENTS_ARG=""
 GREETD_SET=0
 AUR_SHELL_SET=0
+# Set when the sync database was available during package classification;
+# forces paru to build AUR targets instead of resolving repo providers.
+AUR_FORCE=0
 
 # Lists filled at runtime
 EXTRA_COMPONENTS=()
@@ -57,6 +60,7 @@ declare -A CONFLICT_ALTS=(
     [pipewire-jack]="jack2 jack pipewire-jack-client"
     [pipewire-pulse]="pulseaudio"
     [wireplumber]="pipewire-media-session"
+    [quickshell-git]="quickshell noctalia-qs"
 )
 
 # Temp files are cleaned up on exit
@@ -780,10 +784,14 @@ bootstrap_base() {
 }
 
 report_conflict_replacements() {
-    local pkg alt
-    for pkg in "${REPO_PACKAGES[@]}"; do
+    local pkg alt name
+    local -A installed=()
+    while IFS= read -r name; do
+        [[ -n "$name" ]] && installed[$name]=1
+    done < <(pacman -Qq)
+    for pkg in "${REPO_PACKAGES[@]}" "${AUR_PACKAGES[@]}"; do
         for alt in ${CONFLICT_ALTS[$pkg]:-}; do
-            if pacman -Q "$alt" >/dev/null 2>&1; then
+            if [[ -n ${installed[$alt]+x} ]]; then
                 warn "$alt será substituído por $pkg (conflito de pacotes)"
                 break
             fi
@@ -816,10 +824,31 @@ collect_packages() {
         unique+=("$pkg")
     done
 
+    # Classify by exact package name. `pacman -Si` resolves provides, so on
+    # CachyOS the target quickshell-git matches noctalia-qs (which provides
+    # quickshell-git) and would install the wrong shell. Quickshell's README
+    # requires the git version, so quickshell-git must come from the AUR.
+    local -A repo_names=()
+    local repo_name repo_list=""
+    repo_list=$(pacman -Slq 2>/dev/null || true)
+    if [[ -n "$repo_list" ]]; then
+        AUR_FORCE=1
+        while IFS= read -r repo_name; do
+            [[ -n "$repo_name" ]] && repo_names[$repo_name]=1
+        done <<<"$repo_list"
+    fi
+
     REPO_PACKAGES=()
     AUR_PACKAGES=()
     for pkg in "${unique[@]}"; do
-        if pacman -Si "$pkg" >/dev/null 2>&1; then
+        if ((${#repo_names[@]})); then
+            if [[ -n ${repo_names[$pkg]+x} ]]; then
+                REPO_PACKAGES+=("$pkg")
+            else
+                AUR_PACKAGES+=("$pkg")
+            fi
+        elif pacman -Si "$pkg" >/dev/null 2>&1; then
+            # Fallback for systems without a sync database.
             REPO_PACKAGES+=("$pkg")
         else
             AUR_PACKAGES+=("$pkg")
@@ -841,9 +870,12 @@ install_packages() {
     printf 'AUR (%d): %s\n' "${#AUR_PACKAGES[@]}" "${AUR_PACKAGES[*]}"
     printf 'PKGBUILDs locais (%d): %s\n' "${#LOCAL_PACKAGES[@]}" "${LOCAL_PACKAGES[*]:-nenhum}"
 
+    local -a aur_flags=(--needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch --removemake)
+    ((AUR_FORCE)) && aur_flags=(--aur "${aur_flags[@]}")
+
     if ((DRY_RUN)); then
         print_cmd sudo pacman -S --needed --noconfirm --ask=4 "${REPO_PACKAGES[@]}"
-        print_cmd paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch --removemake "${AUR_PACKAGES[@]}"
+        print_cmd paru -S "${aur_flags[@]}" "${AUR_PACKAGES[@]}"
         return 0
     fi
 
@@ -852,8 +884,7 @@ install_packages() {
     fi
 
     if ((${#AUR_PACKAGES[@]})); then
-        paru -S --needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch \
-            --removemake "${AUR_PACKAGES[@]}"
+        paru -S "${aur_flags[@]}" "${AUR_PACKAGES[@]}"
     fi
 
     local dir
