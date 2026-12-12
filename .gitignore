@@ -11,3 +11,7 @@
 /fish/conf.d/
 
 .SRCINFO
+
+# Local makepkg output
+/packages/*/src/
+/packages/*/pkg/

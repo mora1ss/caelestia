@@ -1,3 +1,12 @@
+> [!IMPORTANT]
+> **Este é um fork pessoal que junta os dotfiles e o shell num único repositório.**
+>
+> Se queres instalar tudo a partir de uma instalação limpa do CachyOS num TTY,
+> usa o instalador [`install.sh`](install.sh). O guia completo está em
+> [`INSTALL.md`](INSTALL.md).
+>
+> O restante README é o documento original dos dotfiles do Caelestia.
+
 # caelestia
 
 This is the main repo of the Caelestia dotfiles and contains user configs for
@@ -19,6 +28,10 @@ various apps.
 > For more information on using these files, see the [Configuring](#configuring) section.
 
 ## Installation (Arch Linux)
+
+> [!NOTE]
+> Neste fork, a instalação é feita com `./install.sh` (ver [INSTALL.md](INSTALL.md)).
+> As instruções abaixo descrevem o fluxo original com o CLI e ficam como referência.
 
 Install the CLI from the AUR, then run `caelestia install`.
 

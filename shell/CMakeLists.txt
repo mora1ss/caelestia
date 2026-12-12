@@ -1,11 +1,16 @@
 cmake_minimum_required(VERSION 3.19)
 
 if(NOT DEFINED VERSION)
-    execute_process(COMMAND git describe --tags --abbrev=0
-        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-        OUTPUT_VARIABLE VERSION
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
+    if(EXISTS "${CMAKE_SOURCE_DIR}/VERSION")
+        file(READ "${CMAKE_SOURCE_DIR}/VERSION" VERSION)
+        string(STRIP "${VERSION}" VERSION)
+    else()
+        execute_process(COMMAND git describe --tags --abbrev=0
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            OUTPUT_VARIABLE VERSION
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+    endif()
 
     if("${VERSION}" STREQUAL "")
         message(FATAL_ERROR "VERSION is not set and failed to get from git")

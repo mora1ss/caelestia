@@ -1,4 +1,5 @@
-packages = ["caelestia-shell", "caelestia-cli"]
+# caelestia-shell is built from ./shell by install.sh instead of the AUR package.
+packages = ["caelestia-cli"]
 post_install = [
     "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json || caelestia scheme set -n caelestia",
     "caelestia shell -d >/dev/null",
@@ -15,6 +16,10 @@ packages = [
     "xdg-desktop-portal-hyprland",
     "xdg-desktop-portal-gtk",
     "ttf-jetbrains-mono-nerd",
+    "geoclue",
+    "gammastep",
+    "sweet-cursors-git",
+    "sweet-cursors-hyprcursor-git",
 ]
 post_install = [
     "mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/caelestia",
@@ -105,7 +110,7 @@ dest = "$HOME/.mozilla/firefox/*.default*/user.js"
 [[components]]
 name = "gtk"
 default = true
-packages = ["adw-gtk-theme", "papirus-icon-theme", "papirus-folders"]
+packages = ["adw-gtk-theme", "gsettings-desktop-schemas", "papirus-icon-theme", "papirus-folders"]
 
 [[components]]
 name = "qt"
@@ -170,6 +175,13 @@ packages = [
     "ydotool",
     "hyprpicker",
     "xdg-user-dirs",
+    "xdg-utils",
+    "dbus",
+    "procps-ng",
+    "libnotify",
+    "ffmpeg",
+    "dconf",
+    "inotify-tools",
 ]
 post_install = ["xdg-user-dirs-update"]
 
