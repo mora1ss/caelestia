@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -12,53 +11,47 @@ Item {
     required property int entryIndex
     property bool editMode: false
     property bool held: false
-    property string title: ""
-    property string icon: ""
+    property string widgetName: ""
 
     default property alias content: contentItem.data
 
     signal pressStarted(real x, real y)
     signal dragMoved(real x, real y)
     signal dragReleased()
+    signal resizeStep(int dw, int dh)
 
     StyledRect {
         anchors.fill: parent
         radius: Tokens.rounding.large
-        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.72)
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.78)
         border.width: root.editMode ? 1 : 0
-        border.color: Qt.alpha(Colours.palette.m3primary, 0.6)
+        border.color: Qt.alpha(Colours.palette.m3outline, 0.5)
 
-        ColumnLayout {
+        Item {
+            id: contentItem
             anchors.fill: parent
             anchors.margins: Tokens.padding.medium
-            spacing: Tokens.spacing.small
+        }
+    }
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Tokens.spacing.small
-                visible: root.title !== ""
+    // Edit overlay
+    Rectangle {
+        anchors.fill: parent
+        radius: Tokens.rounding.large
+        visible: root.editMode
+        color: root.held ? Qt.alpha(Colours.palette.m3primary, 0.08) : "transparent"
+        border.width: root.held ? 2 : 1
+        border.color: root.held ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3primary, 0.35)
 
-                MaterialIcon {
-                    visible: root.icon !== ""
-                    text: root.icon
-                    color: Colours.palette.m3onSurfaceVariant
-                    font.pointSize: Tokens.font.label.medium.pointSize
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: root.title
-                    font: Tokens.font.label.large
-                    color: Colours.palette.m3onSurface
-                    elide: Text.ElideRight
-                }
-            }
-
-            Item {
-                id: contentItem
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-            }
+        StyledText {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.margins: Tokens.padding.small
+            visible: root.editMode
+            text: root.widgetName
+            font: Tokens.font.label.small
+            color: Colours.palette.m3onSurfaceVariant
+            z: 5
         }
     }
 
@@ -66,24 +59,21 @@ Item {
         anchors.fill: parent
         enabled: root.editMode
         hoverEnabled: true
+        z: 10
         cursorShape: root.held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-        onPressed: mouse => {
-            root.pressStarted(mouse.x, mouse.y);
-        }
+        onPressed: mouse => root.pressStarted(mouse.x, mouse.y)
         onPositionChanged: mouse => {
             if (pressed)
                 root.dragMoved(mouse.x, mouse.y);
         }
         onReleased: root.dragReleased()
         onCanceled: root.dragReleased()
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: Tokens.rounding.large
-        visible: root.editMode
-        color: "transparent"
-        border.width: root.held ? 2 : 1
-        border.color: root.held ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3outline, 0.5)
+        onWheel: wheel => {
+            const step = wheel.angleDelta.y > 0 ? 1 : -1;
+            if (wheel.modifiers & Qt.ShiftModifier)
+                root.resizeStep(step, 0);
+            else
+                root.resizeStep(0, step);
+        }
     }
 }

@@ -7,7 +7,7 @@ var widgets = [
         name: "System resources",
         icon: "monitoring",
         description: "CPU, RAM and temperature",
-        w: 4,
+        w: 5,
         h: 4,
         type: "tiles"
     },
@@ -27,6 +27,10 @@ var widgets = [
         description: "Digital clock (Titan One)",
         w: 4,
         h: 5,
+        minW: 3,
+        minH: 3,
+        maxW: 8,
+        maxH: 10,
         type: "display"
     }
 ];

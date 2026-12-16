@@ -70,12 +70,6 @@ Variants {
             }
         }
 
-        DesktopWidgets {
-            id: desktopWidgets
-            anchors.fill: parent
-            screenState: ShellState.forScreen(win.modelData)
-        }
-
         Loader {
             id: clockLoader
 
@@ -179,6 +173,12 @@ Variants {
                 absX: clockLoader.x
                 absY: clockLoader.y
             }
+        }
+
+        DesktopWidgets {
+            id: desktopWidgets
+            anchors.fill: parent
+            screenState: ShellState.forScreen(win.modelData)
         }
 
         DesktopMenu {

@@ -159,12 +159,22 @@ Item {
                 entryIndex: slot.entryIndex
                 editMode: root.editMode
                 held: slot.held
-                title: root.editMode ? (Catalog.byId(slot.modelData.widgetId)?.name ?? slot.modelData.widgetId) : ""
-                icon: root.editMode ? (Catalog.byId(slot.modelData.widgetId)?.icon ?? "") : ""
+                widgetName: Catalog.byId(slot.modelData.widgetId)?.name ?? slot.modelData.widgetId
 
                 onPressStarted: (mx, my) => root.beginDrag(slot.entryIndex, slot.x + mx, slot.y + my)
                 onDragMoved: (mx, my) => root.dragTo(slot.x + mx, slot.y + my)
                 onDragReleased: root.endDrag()
+                onResizeStep: (dw, dh) => {
+                    const entry = root.widgetConfig.entries.at(slot.entryIndex);
+                    if (!entry) return;
+                    const meta = Catalog.byId(slot.modelData.widgetId) || {};
+                    const minW = meta.minW ?? 2; const maxW = meta.maxW ?? 12;
+                    const minH = meta.minH ?? 2; const maxH = meta.maxH ?? 12;
+                    const cw = entry.w > 0 ? entry.w : (meta.w ?? 4);
+                    const ch = entry.h > 0 ? entry.h : (meta.h ?? 4);
+                    if (dw !== 0) entry.w = Math.max(minW, Math.min(maxW, cw + dw));
+                    if (dh !== 0) entry.h = Math.max(minH, Math.min(maxH, ch + dh));
+                }
 
                 Loader {
                     anchors.fill: parent
@@ -195,8 +205,8 @@ Item {
         radius: Tokens.rounding.full
         color: Colours.palette.m3surfaceContainerHigh
         implicitWidth: editRow.implicitWidth + Tokens.padding.large * 2
-        implicitHeight: editRow.implicitHeight + Tokens.padding.small * 2
-        z: 200
+        implicitHeight: editRow.implicitHeight + Tokens.padding.medium * 2
+        z: 500
 
         Row {
             id: editRow
@@ -205,29 +215,32 @@ Item {
 
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Tr.tr("Edit mode — drag widgets to move")
+                text: Tr.tr("Edit mode — drag to move, scroll to resize")
                 color: Colours.palette.m3onSurface
                 font: Tokens.font.label.medium
             }
 
             StyledRect {
-                implicitWidth: doneLbl.implicitWidth + Tokens.padding.medium * 2
-                implicitHeight: doneLbl.implicitHeight + Tokens.padding.small
+                implicitWidth: doneLbl.implicitWidth + Tokens.padding.large * 2
+                implicitHeight: doneLbl.implicitHeight + Tokens.padding.medium * 2
                 radius: Tokens.rounding.full
                 color: Colours.palette.m3primaryContainer
-                StateLayer {
-                    radius: parent.radius
-                    onClicked: {
-                        root.screenState.desktopEditMode = false;
-                        root.screenState.desktopAddMode = false;
-                    }
-                }
+
                 StyledText {
                     id: doneLbl
                     anchors.centerIn: parent
                     text: Tr.tr("Done")
                     color: Colours.palette.m3onPrimaryContainer
                     font: Tokens.font.label.medium
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        root.screenState.desktopEditMode = false;
+                        root.screenState.desktopAddMode = false;
+                    }
                 }
             }
         }
