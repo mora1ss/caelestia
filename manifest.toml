@@ -1,5 +1,7 @@
 # caelestia-shell is built from ./shell by install.sh instead of the AUR package.
-packages = ["caelestia-cli"]
+# The CLI is built from the mora1ss fork through a local PKGBUILD, so upstream
+# releases cannot break this fork.
+packages = ["local:packages/caelestia-cli"]
 post_install = [
     "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json || caelestia scheme set -n caelestia",
     "caelestia shell -d >/dev/null",

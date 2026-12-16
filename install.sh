@@ -90,13 +90,13 @@ fi
 info() { printf '%s==>%s %s\n' "$C_CYAN" "$C_RESET" "$*"; }
 ok()   { printf '%s  ok%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
 warn() { printf '%swarn%s %s\n' "$C_YELLOW" "$C_RESET" "$*" >&2; }
-die()  { printf '%s erro%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; exit 1; }
+die()  { printf '%s error%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; exit 1; }
 section() { printf '\n%s%s%s\n' "$C_BOLD" "$*" "$C_RESET"; }
 
 on_error() {
     local code=$?
     local line=${1:-?}
-    printf '%s erro%s falha na linha %s (código %s). Consulte %s\n' \
+    printf '%s error%s failure on line %s (code %s). See %s\n' \
         "$C_RED" "$C_RESET" "$line" "$code" "$LOG_FILE" >&2
 }
 trap 'on_error $LINENO' ERR
@@ -113,24 +113,24 @@ trap cleanup EXIT
 
 usage() {
     cat <<'EOF'
-Uso: ./install.sh [opções]
+Usage: ./install.sh [options]
 
-Opções:
-  -y, --yes                Não faz perguntas (usa os padrões)
-      --components=LISTA   Componentes opcionais separados por vírgula
-                           (ex.: spotify,nvim,zed) ou "all"/"none"
-      --no-greetd          Não configura greetd/tuigreet (login manual no TTY)
-      --aur-shell          Instala caelestia-shell do AUR em vez de compilar ./shell
-      --update             Atualiza o sistema, rebuilda o shell e redesploya os dots
-      --dry-run            Mostra o que seria feito, sem alterar o sistema
-  -h, --help               Mostra esta ajuda
+Options:
+  -y, --yes                Do not ask questions (use the defaults)
+      --components=LIST    Optional components separated by commas
+                           (e.g. spotify,nvim,zed) or "all"/"none"
+      --no-greetd          Do not configure greetd/tuigreet (manual TTY login)
+      --aur-shell          Install caelestia-shell from the AUR instead of building ./shell
+      --update             Update the system, rebuild the shell and redeploy the dots
+      --dry-run            Show what would be done without changing the system
+  -h, --help               Show this help
 
-Exemplos:
-  ./install.sh                         # instalação interativa
-  ./install.sh --yes                   # instalação padrão sem perguntas
-  ./install.sh --components=all        # instala todos os componentes opcionais
-  ./install.sh --no-greetd             # instala sem login gráfico
-  ./install.sh --update                # atualiza uma instalação existente
+Examples:
+  ./install.sh                         # interactive installation
+  ./install.sh --yes                   # default installation without questions
+  ./install.sh --components=all        # install all optional components
+  ./install.sh --no-greetd             # install without a graphical login
+  ./install.sh --update                # update an existing installation
 EOF
 }
 
@@ -164,7 +164,7 @@ sudo_run() {
 install_root_file() {
     local dest=$1 mode=${2:-644} tmp
     if ((DRY_RUN)); then
-        info "[dry-run] escreveria $dest"
+        info "[dry-run] would write $dest"
         cat >/dev/null
         return 0
     fi
@@ -189,7 +189,7 @@ parse_args() {
                 ;;
             --components)
                 shift
-                [[ $# -gt 0 ]] || die "--components exige um valor"
+                [[ $# -gt 0 ]] || die "--components requires a value"
                 COMPONENTS_ARG=$1
                 ;;
             --no-greetd)
@@ -219,7 +219,7 @@ parse_args() {
                 exit 0
                 ;;
             *)
-                die "opção desconhecida: $1 (use --help)"
+                die "unknown option: $1 (use --help)"
                 ;;
         esac
         shift
@@ -231,43 +231,43 @@ parse_args() {
 # ---------------------------------------------------------------------------
 
 preflight() {
-    section "Verificação inicial"
+    section "Preflight"
 
-    [[ $EUID -ne 0 ]] || die "não execute como root. Rode como o seu usuário normal; o script usa sudo quando necessário."
+    [[ $EUID -ne 0 ]] || die "do not run as root. Run as your normal user; the script uses sudo when needed."
 
-    command -v sudo >/dev/null 2>&1 || die "sudo não encontrado"
-    command -v pacman >/dev/null 2>&1 || die "pacman não encontrado (este instalador é para CachyOS/Arch)"
+    command -v sudo >/dev/null 2>&1 || die "sudo not found"
+    command -v pacman >/dev/null 2>&1 || die "pacman not found (this installer is for CachyOS/Arch)"
 
-    [[ -n ${HOME:-} && -d $HOME ]] || die "HOME inválido; execute como um usuário normal com home configurado"
-    [[ -w $HOME ]] || die "sem permissão de escrita em $HOME"
+    [[ -n ${HOME:-} && -d $HOME ]] || die "invalid HOME; run as a normal user with a home directory configured"
+    [[ -w $HOME ]] || die "no write permission in $HOME"
 
-    [[ -f "$MANIFEST" ]] || die "manifest.toml não encontrado em $REPO_ROOT"
-    [[ -f "$SHELL_DIR/CMakeLists.txt" ]] || die "shell/CMakeLists.txt não encontrado em $SHELL_DIR"
+    [[ -f "$MANIFEST" ]] || die "manifest.toml not found in $REPO_ROOT"
+    [[ -f "$SHELL_DIR/CMakeLists.txt" ]] || die "shell/CMakeLists.txt not found in $SHELL_DIR"
 
     # shellcheck disable=SC1091
     source /etc/os-release
     case "${ID:-} ${ID_LIKE:-}" in
         *arch*|*cachyos*) ;;
-        *) warn "distribuição não reconhecida (${PRETTY_NAME:-desconhecida}); continuando mesmo assim" ;;
+        *) warn "unrecognised distribution (${PRETTY_NAME:-unknown}); continuing anyway" ;;
     esac
 
     if ((DRY_RUN)); then
-        info "modo dry-run: nenhuma alteração será feita no sistema"
+        info "dry-run mode: no changes will be made to the system"
     else
-        info "pedindo credenciais sudo..."
-        sudo -v || die "não foi possível obter sudo"
+        info "requesting sudo credentials..."
+        sudo -v || die "could not obtain sudo"
     fi
 
     if command -v curl >/dev/null 2>&1; then
         if ! curl -fsS --max-time 15 https://aur.archlinux.org/rpc/ >/dev/null 2>&1; then
-            warn "não foi possível contatar o AUR; pacotes do AUR podem falhar"
+            warn "could not reach the AUR; AUR packages may fail"
         fi
     fi
 
     local avail_kb
     avail_kb=$(df -Pk / | awk 'NR==2 {print $4}')
     if [[ ${avail_kb:-0} -lt 5000000 ]]; then
-        warn "menos de 5 GiB livres em /; a compilação do shell e dos pacotes AUR pode falhar"
+        warn "less than 5 GiB free on /; building the shell and AUR packages may fail"
     fi
 }
 
@@ -284,7 +284,7 @@ setup_logging() {
 # ---------------------------------------------------------------------------
 
 write_python_helper() {
-    command -v python3 >/dev/null 2>&1 || die "python3 não encontrado; instale o pacote python"
+    command -v python3 >/dev/null 2>&1 || die "python3 not found; install the python package"
     [[ -n "$TMP_DIR" ]] || TMP_DIR=$(mktemp -d)
     PY_HELPER="$TMP_DIR/manifest.py"
 
@@ -370,7 +370,7 @@ class Manifest:
         requested = {item.strip() for item in enable_csv.split(",") if item.strip()}
         unknown = requested - set(self.components)
         if unknown:
-            raise SystemExit(f"componentes desconhecidos: {', '.join(sorted(unknown))}")
+            raise SystemExit(f"unknown components: {', '.join(sorted(unknown))}")
         defaults = {name for name, comp in self.components.items() if comp["default"]}
         enabled = defaults | requested
         return [name for name in self.components if name in enabled]
@@ -465,12 +465,12 @@ def deploy(args: argparse.Namespace, manifest: Manifest, enabled: list[str]) -> 
         if not src.is_absolute():
             src = root / src
         if not src.exists():
-            warn(f"origem ausente, ignorando: {entry['src']}")
+            warn(f"missing source, skipping: {entry['src']}")
             continue
 
         dests = expanded_dests(entry["dest"])
         if not dests:
-            warn(f"destino sem correspondência, ignorando: {entry['dest']}")
+            warn(f"destination did not match, skipping: {entry['dest']}")
             continue
 
         for dest in dests:
@@ -494,7 +494,7 @@ def hooks(args: argparse.Namespace, manifest: Manifest, enabled: list[str]) -> N
             continue
         result = subprocess.run(hook, shell=True, env=env)
         if result.returncode != 0:
-            warn(f"hook falhou ({result.returncode}): {hook}")
+            warn(f"hook failed ({result.returncode}): {hook}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -528,7 +528,7 @@ def main() -> None:
         deploy(args, manifest, enabled)
     elif args.command == "hooks":
         if not args.kind:
-            raise SystemExit("--kind é obrigatório para o comando hooks")
+            raise SystemExit("--kind is required for the hooks command")
         hooks(args, manifest, enabled)
 
 
@@ -594,7 +594,7 @@ parse_components_arg() {
                 EXTRA_COMPONENTS=()
                 ;;
             *)
-                [[ -n ${COMP_DEFAULT[$token]+x} ]] || die "componente desconhecido: $token"
+                [[ -n ${COMP_DEFAULT[$token]+x} ]] || die "unknown component: $token"
                 [[ ${COMP_DEFAULT[$token]} -eq 0 ]] && EXTRA_COMPONENTS+=("$token")
                 ;;
         esac
@@ -602,7 +602,7 @@ parse_components_arg() {
 }
 
 select_components() {
-    section "Componentes"
+    section "Components"
 
     load_previous_options
 
@@ -619,7 +619,7 @@ select_components() {
 
         if ((${#optional[@]})); then
             local i
-            printf 'Componentes opcionais disponíveis:\n'
+            printf 'Available optional components:\n'
             for i in "${!optional[@]}"; do
                 printf '  %d) %s\n' "$((i + 1))" "${optional[$i]}"
             done
@@ -628,7 +628,7 @@ select_components() {
             local answer token idx
             local -a tokens=()
             while true; do
-                read -r -p "Quais habilitar? (números/nomes separados por vírgula, 'all', ou Enter para nenhum): " answer || answer=""
+                read -r -p "Which ones to enable? (numbers/names separated by commas, 'all', or Enter for none): " answer || answer=""
                 answer=${answer:-none}
                 EXTRA_COMPONENTS=()
                 local valid=1
@@ -647,13 +647,13 @@ select_components() {
                         if ((idx >= 0 && idx < ${#optional[@]})); then
                             EXTRA_COMPONENTS+=("${optional[$idx]}")
                         else
-                            warn "número inválido: $token"
+                            warn "invalid number: $token"
                             valid=0
                         fi
                     elif [[ -n ${COMP_DEFAULT[$token]+x} ]]; then
                         [[ ${COMP_DEFAULT[$token]} -eq 0 ]] && EXTRA_COMPONENTS+=("$token")
                     else
-                        warn "componente desconhecido: $token"
+                        warn "unknown component: $token"
                         valid=0
                     fi
                 done
@@ -663,14 +663,14 @@ select_components() {
     fi
 
     # uwsm is required for the greetd session and is harmless without greetd.
-    [[ -n ${COMP_DEFAULT[uwsm]+x} ]] || die "componente uwsm ausente do manifest"
+    [[ -n ${COMP_DEFAULT[uwsm]+x} ]] || die "uwsm component missing from the manifest"
     local component found=0
     for component in "${EXTRA_COMPONENTS[@]}"; do
         [[ "$component" == "uwsm" ]] && found=1
     done
     ((found)) || EXTRA_COMPONENTS+=("uwsm")
 
-    info "componentes opcionais: ${EXTRA_COMPONENTS[*]:-nenhum}"
+    info "optional components: ${EXTRA_COMPONENTS[*]:-none}"
 
     if ((DRY_RUN)); then
         return 0
@@ -694,7 +694,6 @@ components_csv() {
 # Packages needed to build and run the shell. The manifest covers the dots
 # themselves; this list covers the shell source and the installer.
 SHELL_PACKAGES=(
-    caelestia-cli
     quickshell-git
     ddcutil
     brightnessctl
@@ -746,7 +745,6 @@ EXTRA_REPO_PACKAGES=(
 
 EXTRA_AUR_PACKAGES=(
     quickshell-git
-    caelestia-cli
     libcava
     papirus-folders
     python-materialyoucolor
@@ -771,7 +769,7 @@ bootstrap_base() {
     sudo pacman -S --needed --noconfirm base-devel git curl jq python
 
     if ! command -v paru >/dev/null 2>&1; then
-        info "instalando paru..."
+        info "installing paru..."
         if pacman -Si paru >/dev/null 2>&1; then
             sudo pacman -S --needed --noconfirm paru
         else
@@ -792,7 +790,7 @@ report_conflict_replacements() {
     for pkg in "${REPO_PACKAGES[@]}" "${AUR_PACKAGES[@]}"; do
         for alt in ${CONFLICT_ALTS[$pkg]:-}; do
             if [[ -n ${installed[$alt]+x} ]]; then
-                warn "$alt será substituído por $pkg (conflito de pacotes)"
+                warn "$alt will be replaced by $pkg (package conflict)"
                 break
             fi
         done
@@ -862,13 +860,13 @@ collect_packages() {
 }
 
 install_packages() {
-    info "coletando pacotes do manifest e do shell..."
+    info "collecting packages from the manifest and the shell..."
     collect_packages
 
-    section "Pacotes"
-    printf 'Repositórios (%d): %s\n' "${#REPO_PACKAGES[@]}" "${REPO_PACKAGES[*]}"
+    section "Packages"
+    printf 'Repositories (%d): %s\n' "${#REPO_PACKAGES[@]}" "${REPO_PACKAGES[*]}"
     printf 'AUR (%d): %s\n' "${#AUR_PACKAGES[@]}" "${AUR_PACKAGES[*]}"
-    printf 'PKGBUILDs locais (%d): %s\n' "${#LOCAL_PACKAGES[@]}" "${LOCAL_PACKAGES[*]:-nenhum}"
+    printf 'Local PKGBUILDs (%d): %s\n' "${#LOCAL_PACKAGES[@]}" "${LOCAL_PACKAGES[*]:-none}"
 
     local -a aur_flags=(--needed --noconfirm --ask=4 --sudoloop --skipreview --pgpfetch --removemake)
     ((AUR_FORCE)) && aur_flags=(--aur "${aur_flags[@]}")
@@ -889,7 +887,7 @@ install_packages() {
 
     local dir
     for dir in "${LOCAL_PACKAGES[@]}"; do
-        info "compilando pacote local: $dir"
+        info "building local package: $dir"
         (cd "$REPO_ROOT/$dir" && makepkg -sif --noconfirm)
     done
 }
@@ -902,7 +900,7 @@ build_shell() {
     section "Shell"
 
     if ((USE_AUR_SHELL)); then
-        info "usando caelestia-shell do AUR (--aur-shell); build local ignorado"
+        info "using caelestia-shell from the AUR (--aur-shell); skipping local build"
         return 0
     fi
 
@@ -911,7 +909,7 @@ build_shell() {
     revision=$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)
     build_dir="$SHELL_DIR/build"
 
-    info "compilando caelestia-shell $version ($revision)"
+    info "building caelestia-shell $version ($revision)"
     run cmake -S "$SHELL_DIR" -B "$build_dir" -G Ninja \
         -DCMAKE_BUILD_TYPE=RelWithDebInfo \
         -DCMAKE_INSTALL_PREFIX=/ \
@@ -929,10 +927,10 @@ build_shell() {
             [[ -f "$installed_qml" ]] && break
         done
         if [[ ! -f "$installed_qml" ]]; then
-            die "build do shell terminou mas shell.qml não foi encontrado em /etc/xdg/quickshell/caelestia"
+            die "shell build finished but shell.qml was not found in /etc/xdg/quickshell/caelestia"
         fi
     fi
-    ok "caelestia-shell instalado"
+    ok "caelestia-shell installed"
 }
 
 # ---------------------------------------------------------------------------
@@ -946,9 +944,9 @@ deploy_dotfiles() {
     csv=$(components_csv)
 
     if ((UPDATE_MODE)); then
-        info "modo atualização: rodando hooks post_update"
+        info "update mode: running post_update hooks"
     else
-        info "rodando hooks post_package"
+        info "running post_package hooks"
         if ((DRY_RUN)); then
             pyhelper hooks --root "$REPO_ROOT" --enable "$csv" --kind package --dry-run
         else
@@ -956,7 +954,7 @@ deploy_dotfiles() {
         fi
     fi
 
-    info "copiando configurações (backup em $BACKUP_ROOT)"
+    info "copying configurations (backup in $BACKUP_ROOT)"
     if ((DRY_RUN)); then
         pyhelper deploy --root "$REPO_ROOT" --enable "$csv" --dry-run
     else
@@ -1007,11 +1005,11 @@ generate_hypr_scheme() {
     local scheme_lua="$CONFIG_HOME/hypr/scheme/current.lua"
 
     if ((DRY_RUN)); then
-        print_cmd python3 -c "gerar $scheme_lua a partir de $scheme_json"
+        print_cmd python3 -c "generate $scheme_lua from $scheme_json"
         return 0
     fi
 
-    [[ -f "$scheme_json" ]] || { warn "scheme.json não encontrado; mantendo hypr/scheme/default.lua"; return 0; }
+    [[ -f "$scheme_json" ]] || { warn "scheme.json not found; keeping hypr/scheme/default.lua"; return 0; }
 
     python3 - "$scheme_json" "$scheme_lua" <<'PY'
 import json
@@ -1030,11 +1028,11 @@ with out.open("w") as f:
 PY
 
     rm -f "$CONFIG_HOME/hypr/scheme/current.conf"
-    ok "cores do Hyprland geradas em $scheme_lua"
+    ok "Hyprland colours generated in $scheme_lua"
 }
 
 configure_theme() {
-    section "Tema"
+    section "Theme"
 
     local pictures="$PICTURES_DIR"
     local wallpapers="$pictures/Wallpapers"
@@ -1053,21 +1051,21 @@ configure_theme() {
     mkdir -p "$wallpapers" "$pictures/Screenshots" "$VIDEOS_DIR/Recordings"
 
     if command -v caelestia >/dev/null 2>&1; then
-        info "aplicando esquema de cores caelestia"
+        info "applying caelestia colour scheme"
         if ! dbus-run-session -- caelestia scheme set -n caelestia; then
-            warn "não foi possível aplicar o esquema completo; o shell usará as cores padrão"
+            warn "could not apply the full scheme; the shell will use the default colours"
         fi
 
         if [[ -f "$source_wall" ]]; then
             cp -f "$source_wall" "$target_wall"
-            info "aplicando wallpaper padrão"
+            info "applying default wallpaper"
             dbus-run-session -- caelestia wallpaper -f "$target_wall" || \
-                warn "não foi possível definir o wallpaper padrão"
+                warn "could not set the default wallpaper"
         fi
 
         generate_hypr_scheme
     else
-        warn "comando caelestia não encontrado; pulando tema"
+        warn "caelestia command not found; skipping theme"
     fi
 
     if command -v fc-cache >/dev/null 2>&1; then
@@ -1082,17 +1080,17 @@ configure_theme() {
 enable_service() {
     local unit=$1
     if systemctl list-unit-files "$unit" >/dev/null 2>&1; then
-        sudo_run systemctl enable --now "$unit" || warn "não foi possível habilitar $unit"
+        sudo_run systemctl enable --now "$unit" || warn "could not enable $unit"
     else
-        warn "unidade $unit não encontrada"
+        warn "unit $unit not found"
     fi
 }
 
 configure_sudoers() {
-    section "Permissões"
+    section "Permissions"
 
     if ((DRY_RUN)); then
-        print_cmd "configurar sudoers para papirus-folders e políticas do Chromium"
+        print_cmd "configure sudoers for papirus-folders and Chromium policies"
         return 0
     fi
 
@@ -1114,20 +1112,20 @@ configure_sudoers() {
     for sudo_file in /etc/sudoers.d/caelestia-papirus "$file"; do
         if [[ -f "$sudo_file" ]]; then
             if ! sudo visudo -cf "$sudo_file" >/dev/null; then
-                warn "validação de $sudo_file falhou"
+                warn "validation of $sudo_file failed"
             fi
         fi
     done
 }
 
 configure_greetd() {
-    ((ENABLE_GREETD)) || { info "greetd desabilitado (--no-greetd)"; return 0; }
+    ((ENABLE_GREETD)) || { info "greetd disabled (--no-greetd)"; return 0; }
 
     section "Login (greetd + tuigreet)"
 
     if ((DRY_RUN)); then
-        print_cmd "criar usuário greeter"
-        print_cmd "escrever /etc/greetd/config.toml"
+        print_cmd "create greeter user"
+        print_cmd "write /etc/greetd/config.toml"
         print_cmd systemctl set-default graphical.target
         print_cmd systemctl enable greetd.service
         return 0
@@ -1165,7 +1163,7 @@ EOF
 }
 
 configure_system() {
-    section "Serviços e integração"
+    section "Services and integration"
 
     if ((DRY_RUN)); then
         print_cmd systemctl enable --now NetworkManager.service
@@ -1183,17 +1181,17 @@ configure_system() {
     enable_service power-profiles-daemon.service
 
     if ! systemctl --user enable --now pipewire.service pipewire-pulse.service wireplumber.service; then
-        warn "não foi possível habilitar PipeWire como serviço de usuário; rode novamente após logar"
+        warn "could not enable PipeWire as a user service; run again after logging in"
     fi
 
     # ydotool needs its daemon for the "paste latest clipboard" keybind.
     if [[ -f /usr/lib/systemd/user/ydotool.service ]]; then
         systemctl --user enable --now ydotool.service >/dev/null 2>&1 || \
-            warn "não foi possível habilitar ydotool.service; rode 'systemctl --user enable --now ydotool' após logar"
+            warn "could not enable ydotool.service; run 'systemctl --user enable --now ydotool' after logging in"
     fi
 
     if [[ "$(getent passwd "$USER_NAME" | cut -d: -f7)" != "/usr/bin/fish" ]]; then
-        info "definindo fish como shell padrão"
+        info "setting fish as the default shell"
         sudo chsh -s /usr/bin/fish "$USER_NAME"
     fi
 
@@ -1218,54 +1216,54 @@ configure_system() {
 maybe_pull() {
     ((UPDATE_MODE)) || return 0
 
-    section "Atualização do repositório"
+    section "Repository update"
 
     if [[ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]]; then
-        warn "há alterações locais no repositório; não vou executar git pull"
+        warn "there are local changes in the repository; not running git pull"
         return 0
     fi
 
     local branch
     branch=$(git -C "$REPO_ROOT" branch --show-current)
-    [[ -n "$branch" ]] || { warn "repositório em detached HEAD; pulando git pull"; return 0; }
+    [[ -n "$branch" ]] || { warn "repository is in detached HEAD; skipping git pull"; return 0; }
 
     run git -C "$REPO_ROOT" pull --ff-only origin "$branch" || \
-        warn "git pull falhou; continuando com o checkout atual"
+        warn "git pull failed; continuing with the current checkout"
 }
 
 finalize() {
-    section "Concluído"
+    section "Done"
 
     cat <<EOF
 
-Instalação finalizada.
+Installation complete.
 
-  Repositório : $REPO_ROOT
-  Log         : $LOG_FILE
-  Backups     : $BACKUP_ROOT/<data-hora>
-  Componentes : ${EXTRA_COMPONENTS[*]:-nenhum}
-  Shell       : $([[ $USE_AUR_SHELL -eq 1 ]] && echo "AUR (caelestia-shell)" || echo "compilado de ./shell")
-  Login       : $([[ $ENABLE_GREETD -eq 1 ]] && echo "greetd + tuigreet + uwsm" || echo "manual no TTY")
+  Repository : $REPO_ROOT
+  Log        : $LOG_FILE
+  Backups    : $BACKUP_ROOT/<date-time>
+  Components : ${EXTRA_COMPONENTS[*]:-none}
+  Shell      : $([[ $USE_AUR_SHELL -eq 1 ]] && echo "AUR (caelestia-shell)" || echo "built from ./shell")
+  Login      : $([[ $ENABLE_GREETD -eq 1 ]] && echo "greetd + tuigreet + uwsm" || echo "manual on TTY")
 
-Próximos passos:
+Next steps:
 EOF
 
     if ((ENABLE_GREETD)); then
-        printf '  1. Reinicie o sistema: sudo reboot\n'
-        printf '  2. No tuigreet, escolha o seu usuário e faça login.\n'
+        printf '  1. Reboot the system: sudo reboot\n'
+        printf '  2. In tuigreet, choose your user and log in.\n'
     else
-        printf '  1. Reinicie ou faça logout.\n'
-        printf '  2. No TTY, rode: uwsm start -e -D Hyprland hyprland.desktop\n'
+        printf '  1. Reboot or log out.\n'
+        printf '  2. On the TTY, run: uwsm start -e -D Hyprland hyprland.desktop\n'
     fi
-    printf '  3. O shell deve iniciar automaticamente com o Hyprland.\n'
-    printf '  4. Personalize em ~/.config/caelestia/hypr-vars.lua e hypr-user.lua.\n\n'
+    printf '  3. The shell should start automatically with Hyprland.\n'
+    printf '  4. Customise ~/.config/caelestia/hypr-vars.lua and hypr-user.lua.\n\n'
 
     if ((!ASSUME_YES && !DRY_RUN)); then
         local answer
-        read -r -p "Reiniciar agora? [s/N] " answer || answer=""
+        read -r -p "Reboot now? [y/N] " answer || answer=""
         case "$answer" in
-            s|S|y|Y|sim|SIM) sudo systemctl reboot ;;
-            *) info "ok, reinicie quando quiser" ;;
+            y|Y|yes|YES) sudo systemctl reboot ;;
+            *) info "ok, reboot whenever you want" ;;
         esac
     fi
 }

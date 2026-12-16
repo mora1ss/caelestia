@@ -6,7 +6,7 @@ This repository brings together in a single monorepo:
 * **caelestia-shell** source code in [`shell/`](shell/);
 * a unified installer, [`install.sh`](install.sh), designed for a clean **CachyOS without a graphical environment** installation, running from a TTY.
 
-The `caelestia` CLI is still installed from the AUR (`caelestia-cli`), as it is a third repository from the original project.
+The `caelestia` CLI is built from this fork's repository ([`mora1ss/cli`](https://github.com/mora1ss/cli)) through the local `packages/caelestia-cli` PKGBUILD, so upstream releases cannot break this fork.
 
 ## Requirements
 
@@ -56,10 +56,10 @@ Available optional components: `spotify`, `vscodium`, `vscode`, `zed`, `nvim`, `
 
 * Base: `base-devel`, `git`, `curl`, `jq`, `python`, `paru`;
 * Hyprland, XDG portals, `uwsm`, `greetd`, `greetd-tuigreet`;
-* Shell dependencies: `quickshell-git`, `caelestia-cli`, `libcava`, `qt6-*`, `ddcutil`, `brightnessctl`, `lm_sensors`, `aubio`, `libqalculate`, `power-profiles-daemon`, Material Symbols/Rubik/Cascadia fonts, etc.;
+* Shell dependencies: `quickshell-git`, `caelestia-cli` (local fork PKGBUILD), `libcava`, `qt6-*`, `ddcutil`, `brightnessctl`, `lm_sensors`, `aubio`, `libqalculate`, `power-profiles-daemon`, Material Symbols/Rubik/Cascadia fonts, etc.;
 * Tools and apps from the manifest: fish, foot, fastfetch, btop, micro, Ski, starship, Firefox, GTK theme, Papirus, PipeWire, NetworkManager, Bluetooth, clipboard, Noto fonts, etc.;
 * AUR extras: `papirus-folders`, `python-materialyoucolor`, `qt6-m3shapes-git`, `darkly-bin`, `qtengine`, `sweet-cursors-git`, etc.;
-* Local PKGBUILDs `packages/caelestia-firefox-theme` and `packages/ski`.
+* Local PKGBUILDs `packages/caelestia-cli`, `packages/caelestia-firefox-theme` and `packages/ski`.
 
 If the system already has another JACK server (for example `jack2`), the installer replaces it with `pipewire-jack` during package installation. The same applies to `pulseaudio` → `pipewire-pulse` and `pipewire-media-session` → `wireplumber`.
 
@@ -222,7 +222,7 @@ caelestia/
 ├── install.sh              # installer
 ├── manifest.toml           # dotfile components and packages
 ├── hypr/ fish/ foot/ ...   # dotfiles
-├── packages/               # local Firefox theme and Ski PKGBUILDs
+├── packages/               # local CLI, Firefox theme and Ski PKGBUILDs
 └── shell/                  # caelestia-shell source code
 ```
 
@@ -232,6 +232,6 @@ All original work belongs to the [Caelestia](https://github.com/caelestia-dots) 
 
 * [caelestia-dots/caelestia](https://github.com/caelestia-dots/caelestia)
 * [caelestia-dots/shell](https://github.com/caelestia-dots/shell)
-* [caelestia-dots/cli](https://github.com/caelestia-dots/cli)
+* [caelestia-dots/cli](https://github.com/caelestia-dots/cli) (forked as [mora1ss/cli](https://github.com/mora1ss/cli))
 
 License: GPL-3.0-only.
