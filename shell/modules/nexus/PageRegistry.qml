@@ -41,6 +41,12 @@ QtObject {
             description: Tr.tr("App volumes, sound devices"),
             category: "connectivity"
         },
+        {
+            label: Tr.tr("Input"),
+            icon: "mouse",
+            description: Tr.tr("Mouse, touchpad, scrolling"),
+            category: "connectivity"
+        },
 
         // System
         {
