@@ -88,9 +88,8 @@ QString Translator::language() const {
 }
 
 QLocale Translator::locale() const {
-    const auto system = QLocale::system();
-    if (m_language.isEmpty() || system.name() == m_language || system.bcp47Name() == m_language)
-        return system;
+    if (m_language.isEmpty() || m_language == u"default"_s)
+        return QLocale(u"en"_s);
     return QLocale(m_language);
 }
 
