@@ -421,7 +421,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "mediaGifSpeedAdjustment": 300,
         "sessionGifSpeed": 0.7,
         "apps": {
-            "terminal": ["foot"],
+            "terminal": ["kitty"],
             "audio": ["pwvucontrol"],
             "playback": ["mpv"],
             "explorer": ["ski"]

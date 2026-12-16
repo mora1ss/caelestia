@@ -48,12 +48,12 @@ src = "fish"
 dest = "$XDG_CONFIG_HOME/fish"
 
 [[components]]
-name = "foot"
+name = "kitty"
 default = true
-packages = ["foot", "fish", "ttf-jetbrains-mono-nerd"]
+packages = ["kitty", "fish", "ttf-jetbrains-mono-nerd"]
 [[components.entries]]
-src = "foot"
-dest = "$XDG_CONFIG_HOME/foot"
+src = "kitty"
+dest = "$XDG_CONFIG_HOME/kitty"
 
 [[components]]
 name = "fastfetch"

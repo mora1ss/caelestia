@@ -1203,7 +1203,7 @@ configure_system() {
     fi
     if command -v xdg-mime >/dev/null 2>&1; then
         xdg-mime default ski.desktop inode/directory 2>/dev/null || true
-        xdg-mime default foot.desktop x-scheme-handler/terminal 2>/dev/null || true
+        xdg-mime default kitty.desktop x-scheme-handler/terminal 2>/dev/null || true
     fi
 
     configure_greetd
