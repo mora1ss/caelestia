@@ -1,0 +1,52 @@
+pkgname=ski
+pkgver=0.7.11
+pkgrel=1
+pkgdesc='A small, fast, keyboard-friendly file manager'
+arch=('x86_64' 'aarch64')
+url='https://github.com/ilyamiro/Ski'
+license=('MIT')
+depends=(
+  wayland
+  libxkbcommon
+  libx11
+  libxcursor
+  libxi
+  libxrandr
+  mesa
+  xdg-utils
+)
+makedepends=('cargo')
+optdepends=(
+  'ffmpeg: video thumbnails'
+  'p7zip: 7z archive support'
+  'libarchive: additional archive formats'
+  'shared-mime-info: MIME type detection'
+  'gvfs: trash and remote locations'
+  'gvfs-mtp: MTP device support'
+  'gvfs-smb: SMB shares'
+  'xdg-desktop-portal: use Ski as the system file chooser'
+)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c5b8b5f08bd844dc1adf42212cb7a6f99b4b76fe7bc03c8576ab55eb26100dc6')
+
+build() {
+  cd "$srcdir/Ski-$pkgver"
+  export CARGO_HOME="$srcdir/cargo-home"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/Ski-$pkgver"
+
+  install -Dm755 target/release/ski "$pkgdir/usr/bin/ski"
+  install -Dm644 assets/ski.desktop "$pkgdir/usr/share/applications/ski.desktop"
+  install -Dm644 assets/logo.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/ski.svg"
+  install -Dm644 assets/ski.portal "$pkgdir/usr/share/xdg-desktop-portal/portals/ski.portal"
+
+  for name in org.freedesktop.impl.portal.desktop.ski org.freedesktop.FileManager1; do
+    install -Dm644 "assets/$name.service" "$pkgdir/usr/share/dbus-1/services/$name.service"
+    sed -i 's|@out@|/usr|' "$pkgdir/usr/share/dbus-1/services/$name.service"
+  done
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

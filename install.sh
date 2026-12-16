@@ -1204,7 +1204,7 @@ configure_system() {
         xdg-settings set default-web-browser firefox.desktop 2>/dev/null || true
     fi
     if command -v xdg-mime >/dev/null 2>&1; then
-        xdg-mime default thunar.desktop inode/directory 2>/dev/null || true
+        xdg-mime default ski.desktop inode/directory 2>/dev/null || true
         xdg-mime default foot.desktop x-scheme-handler/terminal 2>/dev/null || true
     fi
 

@@ -424,7 +424,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "terminal": ["foot"],
             "audio": ["pwvucontrol"],
             "playback": ["mpv"],
-            "explorer": ["thunar"]
+            "explorer": ["ski"]
         },
         "idle": {
             "lockBeforeSleep": true,

@@ -110,4 +110,6 @@ Item {
 
         nState: nState
     }
+
+    DisplayConfirm {}
 }

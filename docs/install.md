@@ -57,9 +57,9 @@ Available optional components: `spotify`, `vscodium`, `vscode`, `zed`, `nvim`, `
 * Base: `base-devel`, `git`, `curl`, `jq`, `python`, `paru`;
 * Hyprland, XDG portals, `uwsm`, `greetd`, `greetd-tuigreet`;
 * Shell dependencies: `quickshell-git`, `caelestia-cli`, `libcava`, `qt6-*`, `ddcutil`, `brightnessctl`, `lm_sensors`, `aubio`, `libqalculate`, `power-profiles-daemon`, Material Symbols/Rubik/Cascadia fonts, etc.;
-* Tools and apps from the manifest: fish, foot, fastfetch, btop, micro, thunar, starship, Firefox, GTK theme, Papirus, PipeWire, NetworkManager, Bluetooth, clipboard, Noto fonts, etc.;
+* Tools and apps from the manifest: fish, foot, fastfetch, btop, micro, Ski, starship, Firefox, GTK theme, Papirus, PipeWire, NetworkManager, Bluetooth, clipboard, Noto fonts, etc.;
 * AUR extras: `papirus-folders`, `python-materialyoucolor`, `qt6-m3shapes-git`, `darkly-bin`, `qtengine`, `sweet-cursors-git`, etc.;
-* Local PKGBUILD `packages/caelestia-firefox-theme`.
+* Local PKGBUILDs `packages/caelestia-firefox-theme` and `packages/ski`.
 
 If the system already has another JACK server (for example `jack2`), the installer replaces it with `pipewire-jack` during package installation. The same applies to `pulseaudio` → `pipewire-pulse` and `pipewire-media-session` → `wireplumber`.
 
@@ -222,7 +222,7 @@ caelestia/
 ├── install.sh              # installer
 ├── manifest.toml           # dotfile components and packages
 ├── hypr/ fish/ foot/ ...   # dotfiles
-├── packages/               # local Firefox theme PKGBUILD
+├── packages/               # local Firefox theme and Ski PKGBUILDs
 └── shell/                  # caelestia-shell source code
 ```
 

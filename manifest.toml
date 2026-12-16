@@ -80,12 +80,10 @@ src = "micro"
 dest = "$XDG_CONFIG_HOME/micro"
 
 [[components]]
-name = "thunar"
+name = "ski"
 default = true
-packages = ["thunar"]
-[[components.entries]]
-src = "thunar"
-dest = "$XDG_CONFIG_HOME/Thunar"
+packages = ["local:packages/ski"]
+post_install = ["xdg-mime default ski.desktop inode/directory 2>/dev/null || true"]
 
 [[components]]
 name = "starship"
