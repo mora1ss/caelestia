@@ -93,6 +93,23 @@ PageBase {
         }
     }
 
+    // Some municipalities come back as a union of parishes; only the settlement itself is wanted
+    function cleanPlaceName(name: string): string {
+        if (!name)
+            return "";
+
+        const first = name.split(",")[0];
+        const paren = first.indexOf(" (");
+        return (paren === -1 ? first : first.slice(0, paren)).trim();
+    }
+
+    function localityName(address: var): string {
+        if (!address)
+            return "";
+
+        return cleanPlaceName(address.town || address.city || address.village || address.hamlet || address.municipality || address.suburb || address.city_district || address.district || address.county);
+    }
+
     // What the chosen point is called. Nominatim is the same service the weather already reverse
     // geocodes through, asked the same way and identifying itself the same way
     function lookUpName(): void {
@@ -100,7 +117,7 @@ PageBase {
         root.lookingUp = true;
 
         const lang = Tr.locale.name.split("_")[0] || "en";
-        const url = `https://nominatim.openstreetmap.org/reverse?lat=${root.lat}&lon=${root.lon}&format=geocodejson&accept-language=${lang}`;
+        const url = `https://nominatim.openstreetmap.org/reverse?lat=${root.lat}&lon=${root.lon}&format=jsonv2&addressdetails=1&accept-language=${lang}`;
         const headers = {
             "User-Agent": `caelestia-shell/${CUtils.version} (+https://github.com/caelestia-dots/shell)`
         };
@@ -108,9 +125,10 @@ PageBase {
         Requests.get(url, text => {
             root.lookingUp = false;
             try {
-                const geo = JSON.parse(text).features?.[0]?.properties?.geocoding;
-                if (geo)
-                    root.placeName = [geo.city || geo.name, geo.state, geo.country].filter(p => p).join(", ");
+                const json = JSON.parse(text);
+                const name = root.localityName(json.address) || root.cleanPlaceName(json.name || "");
+                if (name)
+                    root.placeName = name;
             } catch (error) {
                 console.warn(lc, `Could not read the reverse lookup: ${error}`);
             }
@@ -307,7 +325,7 @@ PageBase {
                 text: modelData.name
                 subtext: modelData.detail
                 onClicked: {
-                    root.choose(modelData.lat, modelData.lon, [modelData.name, modelData.detail].filter(p => p).join(", "));
+                    root.choose(modelData.lat, modelData.lon, modelData.name);
                     map.zoom = 10;
                 }
             }

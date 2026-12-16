@@ -109,9 +109,29 @@ Singleton {
         return true;
     }
 
+    // Some municipalities come back as a union of parishes ("Alandroal (Nossa Senhora da
+    // Conceição), São Brás ..."); only the settlement itself is wanted, so trailing lists and
+    // parish qualifiers are dropped
+    function cleanPlaceName(name: string): string {
+        if (!name)
+            return "";
+
+        const first = name.split(",")[0];
+        const paren = first.indexOf(" (");
+        return (paren === -1 ? first : first.slice(0, paren)).trim();
+    }
+
+    function localityName(address: var): string {
+        if (!address)
+            return "";
+
+        return cleanPlaceName(address.town || address.city || address.village || address.hamlet || address.municipality || address.suburb || address.city_district || address.district || address.county);
+    }
+
     function fixCityName(cityName: string): string {
         if (!cityName)
             return "";
+        cityName = cleanPlaceName(cityName);
         const mapping = {
             // Polish
             "Poznan": "Poznań",
@@ -165,7 +185,7 @@ Singleton {
 
     function fetchCityFromCoords(coords: string): void {
         if (cachedCities.has(coords)) {
-            city = cachedCities.get(coords);
+            city = fixCityName(cleanPlaceName(cachedCities.get(coords)));
             return;
         }
 
@@ -178,28 +198,26 @@ Singleton {
         const [lat, lon] = coords.split(",").map(s => s.trim());
         const lang = Tr.locale.name.split("_")[0] || "en";
 
-        const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=geocodejson&accept-language=${lang}`;
+        const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&addressdetails=1&accept-language=${lang}`;
         const nominatimHeaders = {
             "User-Agent": `caelestia-shell/${CUtils.version} (+https://github.com/caelestia-dots/shell)`
         };
 
         Requests.get(nominatimUrl, text => {
-            let geo;
+            let json;
             try {
-                geo = JSON.parse(text).features?.[0]?.properties.geocoding;
+                json = JSON.parse(text);
             } catch (error) {
                 console.warn(lc, `Unable to parse response from nominatim: ${error}`);
                 city = Tr.trCtx("Unknown city", "weather location unavailable");
                 return;
             }
 
-            if (geo) {
-                const geoCity = geo.type === "city" ? geo.name : geo.city;
-                if (geoCity) {
-                    city = fixCityName(geoCity);
-                    cacheCity(coords, city);
-                    return;
-                }
+            const name = localityName(json.address) || cleanPlaceName(json.name || "");
+            if (name) {
+                city = fixCityName(name);
+                cacheCity(coords, city);
+                return;
             }
 
             console.warn(lc, "No locality in nominatim response");
