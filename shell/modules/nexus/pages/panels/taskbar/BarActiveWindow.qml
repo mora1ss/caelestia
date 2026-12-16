@@ -8,6 +8,15 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
+    readonly property int entryIndex: {
+        const values = Config.bar.entries.values;
+        for (let i = 0; i < values.length; i++) {
+            if (values[i].id === "activeWindow")
+                return i;
+        }
+        return -1;
+    }
+
     title: Tr.tr("Active window")
     isSubPage: true
 
@@ -19,6 +28,16 @@ PageBase {
 
         ToggleRow {
             first: true
+            text: Tr.tr("Enabled")
+            subtext: Tr.tr("Show the active window module in the bar")
+            checked: root.entryIndex >= 0 ? Config.bar.entries.values[root.entryIndex].enabled : false
+            onToggled: {
+                if (root.entryIndex >= 0)
+                    GlobalConfig.bar.entries.at(root.entryIndex).enabled = checked;
+            }
+        }
+
+        ToggleRow {
             text: Tr.trCtx("Compact", "taskbar active window layout")
             checked: Config.bar.activeWindow.compact
             onToggled: GlobalConfig.bar.activeWindow.compact = checked
