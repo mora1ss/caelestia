@@ -57,13 +57,30 @@ Variants {
                 screen: win.modelData
                 wallpaper: wallpaper
             }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        const p = mapToItem(win.contentItem, mouse.x, mouse.y);
+                        deskMenu.popup(p.x, p.y);
+                    }
+                }
+            }
+        }
+
+        DesktopWidgets {
+            id: desktopWidgets
+            anchors.fill: parent
+            screenState: ShellState.forScreen(win.modelData)
         }
 
         Loader {
             id: clockLoader
 
             asynchronous: true
-            active: Config.background.desktopClock.enabled
+            active: Config.background.desktopClock.enabled && !(ShellState.forScreen(win.modelData)?.desktopEditMode ?? false)
 
             anchors.margins: Tokens.padding.extraLargeIncreased
             anchors.leftMargin: Tokens.padding.extraLargeIncreased + Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness)
@@ -162,6 +179,41 @@ Variants {
                 absX: clockLoader.x
                 absY: clockLoader.y
             }
+        }
+
+        DesktopMenu {
+            id: deskMenu
+
+            anchors.fill: parent
+            onChosen: entryId => {
+                const state = ShellState.forScreen(win.modelData);
+                switch (entryId) {
+                case "wallpaper":
+                    if (!state)
+                        return;
+                    state.launcherSearchRequest = `${GlobalConfig.launcher.actionPrefix}wallpaper `;
+                    state.launcher = true;
+                    return;
+                case "editDesktop":
+                    if (!state)
+                        return;
+                    state.desktopAddMode = false;
+                    state.desktopEditMode = !state.desktopEditMode;
+                    return;
+                case "addWidgets":
+                    if (!state)
+                        return;
+                    state.desktopEditMode = true;
+                    state.desktopAddMode = true;
+                    return;
+                }
+            }
+        }
+
+        AddWidgetPanel {
+            anchors.fill: parent
+            screenState: ShellState.forScreen(win.modelData)
+            widgetsHost: desktopWidgets
         }
     }
 }

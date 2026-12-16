@@ -48,6 +48,27 @@ class BackgroundVisualiser : public settings::ObjectNode {
     CONFIG_PROPERTY(qreal, centerGap, 0.2)
 };
 
+class DesktopWidgetEntry : public settings::ObjectNode {
+    CONFIG_NODE(DesktopWidgetEntry, settings::ObjectNode)
+
+    CONFIG_PROPERTY(QString, id, {})
+    CONFIG_PROPERTY(bool, enabled, true)
+    CONFIG_PROPERTY(int, col, -1)
+    CONFIG_PROPERTY(int, row, -1)
+    CONFIG_PROPERTY(int, w, 0)
+    CONFIG_PROPERTY(int, h, 0)
+    CONFIG_PROPERTY(QString, type, {})
+};
+CONFIG_LIST_TYPE(DesktopWidgetEntry, DesktopWidgetList)
+
+class DesktopWidgets : public settings::ObjectNode {
+    CONFIG_NODE(DesktopWidgets, settings::ObjectNode)
+
+    CONFIG_PROPERTY(bool, enabled, true)
+    CONFIG_PROPERTY(QString, githubUser, {})
+    CONFIG_LIST(DesktopWidgetList, entries, DEFAULT_ARG({}))
+};
+
 class BackgroundConfig : public settings::ObjectNode {
     CONFIG_NODE(BackgroundConfig, settings::ObjectNode)
 
@@ -56,6 +77,7 @@ class BackgroundConfig : public settings::ObjectNode {
     CONFIG_ENUM_PROPERTY(WallpaperTransition, wallpaperTransition, WallpaperTransition::Crossfade)
     CONFIG_SUBOBJECT(DesktopClock, desktopClock)
     CONFIG_SUBOBJECT(BackgroundVisualiser, visualiser)
+    CONFIG_SUBOBJECT(DesktopWidgets, desktopWidgets)
 };
 
 } // namespace caelestia::shell::config
