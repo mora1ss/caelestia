@@ -185,6 +185,9 @@ QtObject {
                 Component {
                     LanguageAndRegion {}
                 }
+                Component {
+                    WeatherLocation {}
+                }
             }
         },
 
